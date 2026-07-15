@@ -1,4 +1,9 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card";
+import { Navbar } from "@/components/navbar";
+import * as React from "react";
+import { HeroSection } from "@/components/heroSection";
 
 function restaurantCard(name: string) {
   return (
@@ -20,9 +25,33 @@ const restaurants = [
 ];
 
 export default function Home() {
+  const [city, setCity] = React.useState<string>("");
+
+  React.useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+          const responde = await fetch(
+            `/api/locations?lat=${latitude}&lon=${longitude}`
+          );
+          const data = await responde.json();
+          if (data && data.address) {
+            const detectedCity = (data.address.city || data.address.town || data.address.state || "") + ", " + (data.address.country || "");
+            setCity(detectedCity);
+          }
+        } catch (error) {
+          console.error("Error fetching geolocation name:", error);
+        }
+      });
+    }
+  }, []);
+
   return (
-    <div className="flex min-h-screen flex-col items-center bg-muted/30">
-      <main className="mx-auto max-w-4xl px-6 py-10 ">
+    <div className="flex min-h-screen flex-col bg-muted/30">
+      <Navbar city={city} setCity={setCity} />
+      <HeroSection />
+      <main className="mx-auto w-full max-w-4xl px-6 py-10">
         <div className="mb-8">
           <h1 className="text-center text-3xl font-bold tracking-tight">
             Hola Mundo
