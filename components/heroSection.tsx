@@ -26,7 +26,7 @@ function generateTimes(): string[] {
 const TIMES = generateTimes();
 
 // Detecta el slot de 30 min más cercano a la hora actual
-function getNearestTime(): string {
+export function getNearestTime(): string {
   const now = new Date();
   const currentMin = now.getHours() * 60 + now.getMinutes();
   // Redondear hacia arriba al siguiente bloque de 30 min
@@ -82,15 +82,26 @@ function getTodayLabel() {
   return `${day} ${months[now.getMonth()]}`;
 }
 
-export function HeroSection() {
+interface HeroSectionProps {
+  fecha: Date | undefined;
+  setFecha: (f: Date | undefined) => void;
+  selectedTime: string;
+  setSelectedTime: (t: string) => void;
+  selectedPeople: string;
+  setSelectedPeople: (p: string) => void;
+}
+
+export function HeroSection({
+  fecha,
+  setFecha,
+  selectedTime,
+  setSelectedTime,
+  selectedPeople,
+  setSelectedPeople,
+}: HeroSectionProps) {
   const [busqueda, setBusqueda] = React.useState("");
-  const [fecha, setFecha] = React.useState<Date | undefined>(new Date());
   const [calendarOpen, setCalendarOpen] = React.useState(false);
   const calendarRef = React.useRef<HTMLDivElement>(null);
-  const [selectedTime, setSelectedTime] = React.useState(() =>
-    getNearestTime(),
-  );
-  const [selectedPeople, setSelectedPeople] = React.useState("2 personas");
   const today = getTodayLabel();
 
   // Cierra el calendario al hacer clic fuera

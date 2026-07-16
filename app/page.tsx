@@ -1,31 +1,45 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
 import { Navbar } from "@/components/navbar";
 import * as React from "react";
-import { HeroSection } from "@/components/heroSection";
+import { HeroSection, getNearestTime } from "@/components/heroSection";
+import { CategoryRow, MOCK_SUCURSALES } from "@/components/RestauranteCards";
 
-function restaurantCard(name: string) {
-  return (
-    <Card className="w-full max-w-sm rounded-xl  shadow-cyan-500/50 shadow-md hover:shadow-xl transition-shadow">
-      <CardContent className="p-5 space-y-3">
-        <div>
-          <h2 className="text-lg font-semibold">{name}</h2>
-        </div>
-      </CardContent>
-    </Card>
-  );
+// Helper para verificar si la hora seleccionada (ej: "7:30 p.m.") cae dentro del horario de la sucursal (ej: "13:00 - 23:00")
+function isTimeWithinRange(timeStr: string, rangeStr: string): boolean {
+  try {
+    const timeMatch = timeStr.match(/^(\d+):(\d+)\s*(a\.m\.|p\.m\.)$/i);
+    if (!timeMatch) return true;
+    let [_, hStr, mStr, period] = timeMatch;
+    let h = parseInt(hStr, 10);
+    const m = parseInt(mStr, 10);
+    if (period.toLowerCase() === "p.m." && h !== 12) h += 12;
+    if (period.toLowerCase() === "a.m." && h === 12) h = 0;
+    const targetMinutes = h * 60 + m;
+
+    const rangeMatch = rangeStr.match(/^(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})$/);
+    if (!rangeMatch) return true;
+    const [__, startH, startM, endH, endM] = rangeMatch.map(Number);
+    const startMinutes = startH * 60 + startM;
+    const endMinutes = endH * 60 + endM;
+
+    // Si el rango cruza la medianoche (ej: 18:00 - 02:00)
+    if (endMinutes < startMinutes) {
+      return targetMinutes >= startMinutes || targetMinutes <= endMinutes;
+    }
+    return targetMinutes >= startMinutes && targetMinutes <= endMinutes;
+  } catch (e) {
+    return true;
+  }
 }
-
-const restaurants = [
-  { name: "Restaurante 1" },
-  { name: "Restaurante 2" },
-  { name: "Restaurante 3" },
-  { name: "Restaurante 4" },
-];
 
 export default function Home() {
   const [city, setCity] = React.useState<string>("");
+
+  // Estados de reserva compartidos
+  const [fecha, setFecha] = React.useState<Date | undefined>(new Date());
+  const [selectedTime, setSelectedTime] = React.useState(() => getNearestTime());
+  const [selectedPeople, setSelectedPeople] = React.useState("2 personas");
 
   React.useEffect(() => {
     if ("geolocation" in navigator) {
@@ -47,26 +61,88 @@ export default function Home() {
     }
   }, []);
 
+  // Lógica de filtrado de disponibilidad en base a la fecha y hora seleccionada
+  const sucursalesFiltradas = React.useMemo(() => {
+    // Helper: convierte "7:30 p.m." → minutos
+    function toMinutes(timeStr: string): number {
+      const match = timeStr.match(/^(\d+):(\d+)\s*(a\.m\.|p\.m\.)$/i);
+      if (!match) return -1;
+      let h = parseInt(match[1], 10);
+      const m = parseInt(match[2], 10);
+      const period = match[3].toLowerCase();
+      if (period === "p.m." && h !== 12) h += 12;
+      if (period === "a.m." && h === 12) h = 0;
+      return h * 60 + m;
+    }
+
+    const selectedMinutes = toMinutes(selectedTime);
+
+    return MOCK_SUCURSALES.filter((suc) => {
+      // 1. Filtrar por día de la semana (simulación de días de descanso de sucursales)
+      if (fecha) {
+        const dayOfWeek = fecha.getDay(); // 0 = Domingo, 1 = Lunes, etc.
+        // Simulamos que La Cabrera y Kyoto cierran los Domingos
+        if (dayOfWeek === 0 && (suc._id === "suc1" || suc._id === "suc5")) {
+          return false;
+        }
+        // Osteria Bella Italia cierra los Lunes
+        if (dayOfWeek === 1 && suc._id === "suc3") {
+          return false;
+        }
+      }
+
+      // 2. Filtrar por hora: ocultar si ningún slot fijo es >= hora seleccionada
+      if (selectedTime && suc.horariosReserva && suc.horariosReserva.length > 0) {
+        const hasAvailableSlot = suc.horariosReserva.some(
+          (slot) => toMinutes(slot) >= selectedMinutes
+        );
+        if (!hasAvailableSlot) return false;
+      }
+
+      return true;
+    });
+  }, [fecha, selectedTime]);
+
+  // Clasificamos las sucursales filtradas en categorías del home
+  const populares = sucursalesFiltradas.filter(s => s.calificacion && s.calificacion >= 4.7);
+  const romanticos = sucursalesFiltradas.filter(s => s.etiquetas?.includes("Romántico") || s.tipoDeComida === "Cortes de Carne");
+
   return (
-    <div className="flex min-h-screen flex-col bg-muted/30">
+    <div className="flex min-h-screen flex-col bg-gray-50/50">
       <Navbar city={city} setCity={setCity} />
-      <HeroSection />
-      <main className="mx-auto w-full max-w-4xl px-6 py-10">
-        <div className="mb-8">
-          <h1 className="text-center text-3xl font-bold tracking-tight">
-            Hola Mundo
-          </h1>
-        </div>
-        <div className="grid grid-cols-3 gap-4">
-          {restaurants.map((restaurant, index) => (
-            <div key={index} className="mb-4">
-              {restaurantCard(restaurant.name)}
-            </div>
-          ))}
-        </div>
-        <button className="rounded-md bg-primary px-4 py-2 text-white transition-transform duration-150 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 active:-translate-y-1">
-          Agregar Restaurante
-        </button>
+      <HeroSection 
+        fecha={fecha}
+        setFecha={setFecha}
+        selectedTime={selectedTime}
+        setSelectedTime={setSelectedTime}
+        selectedPeople={selectedPeople}
+        setSelectedPeople={setSelectedPeople}
+      />
+      
+      <main className="mx-auto w-full max-w-6xl px-6 py-12 space-y-12">
+        {populares.length > 0 ? (
+          <CategoryRow 
+            title="Los más valorados" 
+            subtitle="Los restaurantes favoritos de la comunidad con las calificaciones más altas"
+            sucursales={populares}
+            selectedTime={selectedTime}
+            fecha={fecha}
+          />
+        ) : (
+          <div className="py-4 text-center text-gray-400 border border-dashed border-gray-250">
+            No hay restaurantes populares disponibles para el día u hora seleccionados.
+          </div>
+        )}
+        
+        {romanticos.length > 0 && (
+          <CategoryRow 
+            title="Para una ocasión especial" 
+            subtitle="Ambiente íntimo, cenas románticas y cortes de autor excepcionales"
+            sucursales={romanticos}
+            selectedTime={selectedTime}
+            fecha={fecha}
+          />
+        )}
       </main>
     </div>
   );
