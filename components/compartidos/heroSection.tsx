@@ -9,6 +9,7 @@ import {
   Navigation,
 } from "lucide-react";
 import { Calendar as CalendarUI } from "@/components/ui/calendar";
+import { useParams, useRouter } from "next/navigation";
 
 // Genera todos los horarios de 8:00 a.m. a 11:30 p.m. en intervalos de 30 min
 function generateTimes(): string[] {
@@ -99,8 +100,19 @@ export function HeroSection({
   selectedPeople,
   setSelectedPeople,
 }: HeroSectionProps) {
+  const params = useParams();
+  const router = useRouter();
   const [busqueda, setBusqueda] = React.useState("");
   const [calendarOpen, setCalendarOpen] = React.useState(false);
+
+  const handleVamos = () => {
+    const estado = params?.estado as string | undefined;
+    const ciudad = params?.ciudad as string | undefined;
+
+    if (estado && ciudad) {
+      router.push(`/region/${estado}/${ciudad}/maps`);
+    } 
+  };
   const calendarRef = React.useRef<HTMLDivElement>(null);
   const today = getTodayLabel();
 
@@ -268,25 +280,12 @@ export function HeroSection({
           {/* Botón CTA */}
           <button
             type="button"
+            onClick={handleVamos}
             className="bg-[#e8003d] hover:bg-[#c0002f] text-white font-bold text-sm px-8 py-4 transition-colors uppercase tracking-wide shrink-0 cursor-pointer"
           >
             ¡Vamos!
           </button>
         </div>
-
-        {/* Texto de detección de ubicación */}
-        <p className="mt-4 text-white/70 text-sm flex items-center gap-2">
-          Parece que estás en{" "}
-          <span className="font-semibold text-white">México</span>. ¿No es
-          correcto?{" "}
-          <button
-            type="button"
-            className="flex items-center gap-1 text-[#4fc97e] font-semibold hover:underline focus:outline-none"
-          >
-            <Navigation className="h-3.5 w-3.5" />
-            Obtener ubicación actual
-          </button>
-        </p>
       </div>
     </section>
   );

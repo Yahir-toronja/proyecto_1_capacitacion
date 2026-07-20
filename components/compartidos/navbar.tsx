@@ -2,23 +2,35 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { MapPin, Search, ChevronRight, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+
+import { useParams, usePathname } from "next/navigation";
 
 type navdato = {
-  city: string;
+  ciudad: string;
   estado: string;
   region: string[];
 };
 
-export function Navbar({
-  city,
-  setCity,
-}: {
-  city: string;
-  setCity: (city: string) => void;
-}) {
+export function Navbar() {
+  const params = useParams();
+  const pathname = usePathname();
+
+  // Helper para convertir el slug de la URL a texto legible
+  function slugToName(slug: string): string {
+    return decodeURIComponent(slug).replace(/-/g, " ");
+  }
+
+  const selectedState = params?.estado
+    ? slugToName(params.estado as string)
+    : "";
+  const ciudad = params?.ciudad ? slugToName(params.ciudad as string) : "";
+
   const [abierto, setAbierto] = React.useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
 
@@ -44,6 +56,7 @@ export function Navbar({
   const [busquedaQuery, setBusquedaQuery] = React.useState("");
   const [estadoActivo, setEstadoActivo] = React.useState("");
 
+  // Carga la lista de estados y municipios desde INEGI
   React.useEffect(() => {
     async function cargarLocaciones() {
       try {
@@ -51,26 +64,62 @@ export function Navbar({
         const data = await response.json();
         setLocacion(data);
         if (data.length > 0) {
-          setEstadoActivo(data[0].estado); // Inicializa la primera pestaña con datos reales
+          setEstadoActivo(data[0].estado);
         }
       } catch (error) {
         console.error("Error al cargar locaciones:", error);
       }
     }
-
     cargarLocaciones();
   }, []);
 
-  const [selectedState, setSelectedState] = React.useState("");
+  // Consumimos las sucursales en tiempo real desde Convex
+  const sucursales = useQuery(api.sucursales.listarConCalificacion) || [];
+
+  // Calculamos los contadores dinámicamente en base a los datos reactivos de Convex
+  const conteoEstado = React.useMemo(() => {
+    const counts: Record<string, number> = {};
+    sucursales.forEach((suc) => {
+      if (suc.activo) {
+        counts[suc.estado] = (counts[suc.estado] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [sucursales]);
+
+  const conteoCiudad = React.useMemo(() => {
+    const counts: Record<string, number> = {};
+    sucursales.forEach((suc) => {
+      if (suc.activo) {
+        counts[suc.ciudad] = (counts[suc.ciudad] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [sucursales]);
+
+  const router = useRouter();
+
+  // Convierte texto a slug URL: "Coahuila de Zaragoza" → "coahuila-de-zaragoza"
+  function toSlug(text: string): string {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "") // elimina tildes
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+  }
 
   const handleSelectLocation = (locationName: string, stateName: string) => {
-    setCity(locationName);
-    setSelectedState(stateName);
     setAbierto(false);
     setBusquedaQuery("");
+
+    const estadoSlug = toSlug(stateName);
+    const ciudadSlug = toSlug(locationName);
+
+    router.push(`/region/${estadoSlug}/${ciudadSlug}`);
   };
 
-  // Aplanamos las regiones dinámicas para el buscador predictivo
   const todasRegiones = locacion.flatMap((item) =>
     item.region.map((r) => ({ region: r, state: item.estado })),
   );
@@ -106,14 +155,14 @@ export function Navbar({
               onClick={() => setAbierto(!abierto)}
               className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-gray-100 transition-colors focus:outline-none shrink-0 border border-gray-200"
             >
-              <MapPin className="h-5 w-5 text-[#2D333F] shrink-0" />
+              <MapPin className="h-5 w-5 text-teal-800 shrink-0" />
               <div className="flex flex-col items-start leading-tight min-w-0 max-w-[160px]">
                 <span className="text-sm font-semibold text-[#2D333F] uppercase tracking-wide truncate w-full">
                   {selectedState ||
-                    (city ? city.split(",")[0]?.trim() : "Estado")}
+                    (ciudad ? ciudad.split(",")[0]?.trim() : "Estado")}
                 </span>
                 <span className="text-sm text-[#2D333F] truncate w-full">
-                  {city || "Seleccionar ciudad"}
+                  {ciudad || "Seleccionar ciudad"}
                 </span>
               </div>
               <ChevronDown className="h-4 w-4 text-[#2D333F] shrink-0" />
@@ -189,7 +238,14 @@ export function Navbar({
                               }`}
                             >
                               <span>{item.estado}</span>
-                              <ChevronRight className="h-3 w-3 opacity-60" />
+                              <div className="flex items-center gap-1">
+                                {conteoEstado[item.estado] !== undefined && (
+                                  <span className="text-[10px] bg-gray-100 text-gray-500 font-semibold px-1.5 py-0.5 rounded-full">
+                                    {conteoEstado[item.estado]}
+                                  </span>
+                                )}
+                                <ChevronRight className="h-3 w-3 opacity-60" />
+                              </div>
                             </button>
                           ))}
                         </div>
@@ -208,9 +264,14 @@ export function Navbar({
                               onClick={() =>
                                 handleSelectLocation(region, estadoActivo)
                               }
-                              className="text-left px-4 py-2.5 text-xs text-gray-700 hover:bg-gray-50 hover:text-[#006847] transition-colors"
+                              className="flex items-center justify-between text-left px-4 py-2.5 text-xs text-gray-700 hover:bg-gray-50 hover:text-[#006847] transition-colors"
                             >
-                              {region}
+                              <span>{region}</span>
+                              {conteoCiudad[region] !== undefined && (
+                                <span className="text-[10px] bg-[#006847]/10 text-[#006847] font-bold px-1.5 py-0.5 rounded-full">
+                                  {conteoCiudad[region]}
+                                </span>
+                              )}
                             </button>
                           ))}
                         </div>
