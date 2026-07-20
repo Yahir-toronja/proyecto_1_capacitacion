@@ -1,45 +1,26 @@
 "use client";
 
-import { Navbar } from "@/components/navbar";
 import * as React from "react";
-import { HeroSection, getNearestTime } from "@/components/heroSection";
-import { CategoryRow, MOCK_SUCURSALES } from "@/components/RestauranteCards";
+import { HeroSection, getNearestTime } from "@/components/compartidos/heroSection";
+import { CategoryRow } from "@/components/region/RestauranteCards";
+import { Footer } from "@/components/compartidos/footer";
+import { useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { parsearSucursales } from "@/lib/mock-data";
 
-// Helper para verificar si la hora seleccionada (ej: "7:30 p.m.") cae dentro del horario de la sucursal (ej: "13:00 - 23:00")
-function isTimeWithinRange(timeStr: string, rangeStr: string): boolean {
-  try {
-    const timeMatch = timeStr.match(/^(\d+):(\d+)\s*(a\.m\.|p\.m\.)$/i);
-    if (!timeMatch) return true;
-    let [_, hStr, mStr, period] = timeMatch;
-    let h = parseInt(hStr, 10);
-    const m = parseInt(mStr, 10);
-    if (period.toLowerCase() === "p.m." && h !== 12) h += 12;
-    if (period.toLowerCase() === "a.m." && h === 12) h = 0;
-    const targetMinutes = h * 60 + m;
-
-    const rangeMatch = rangeStr.match(/^(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})$/);
-    if (!rangeMatch) return true;
-    const [__, startH, startM, endH, endM] = rangeMatch.map(Number);
-    const startMinutes = startH * 60 + startM;
-    const endMinutes = endH * 60 + endM;
-
-    // Si el rango cruza la medianoche (ej: 18:00 - 02:00)
-    if (endMinutes < startMinutes) {
-      return targetMinutes >= startMinutes || targetMinutes <= endMinutes;
-    }
-    return targetMinutes >= startMinutes && targetMinutes <= endMinutes;
-  } catch (e) {
-    return true;
-  }
-}
 
 export default function Home() {
   const [city, setCity] = React.useState<string>("");
+  const [selectedState] = React.useState<string>("");
 
   // Estados de reserva compartidos
   const [fecha, setFecha] = React.useState<Date | undefined>(new Date());
   const [selectedTime, setSelectedTime] = React.useState(() => getNearestTime());
   const [selectedPeople, setSelectedPeople] = React.useState("2 personas");
+
+  // Cargamos las sucursales de Convex y las validamos con Zod
+  const sucursalesRaw = useQuery(api.sucursales.listarConCalificacion);
+  const sucursales = React.useMemo(() => parsearSucursales(sucursalesRaw), [sucursalesRaw]);
 
   React.useEffect(() => {
     if ("geolocation" in navigator) {
@@ -77,16 +58,16 @@ export default function Home() {
 
     const selectedMinutes = toMinutes(selectedTime);
 
-    return MOCK_SUCURSALES.filter((suc) => {
+    return sucursales.filter((suc) => {
       // 1. Filtrar por día de la semana (simulación de días de descanso de sucursales)
       if (fecha) {
         const dayOfWeek = fecha.getDay(); // 0 = Domingo, 1 = Lunes, etc.
         // Simulamos que La Cabrera y Kyoto cierran los Domingos
-        if (dayOfWeek === 0 && (suc._id === "suc1" || suc._id === "suc5")) {
+        if (dayOfWeek === 0 && (suc.nombre.includes("Cabrera") || suc.nombre.includes("Kyoto"))) {
           return false;
         }
         // Osteria Bella Italia cierra los Lunes
-        if (dayOfWeek === 1 && suc._id === "suc3") {
+        if (dayOfWeek === 1 && suc.nombre.includes("Osteria")) {
           return false;
         }
       }
@@ -99,9 +80,23 @@ export default function Home() {
         if (!hasAvailableSlot) return false;
       }
 
+      // 3. Filtrar por ubicación: si hay un estado/ciudad seleccionado en el navbar
+      if (selectedState || city) {
+        const estadoMatch = selectedState
+          ? suc.estado.toLowerCase().includes(selectedState.toLowerCase())
+          : true;
+        const ciudadMatch = city
+          ? suc.ciudad.toLowerCase().includes(city.toLowerCase()) ||
+            suc.estado.toLowerCase().includes(city.toLowerCase())
+          : true;
+        // Si hay estado seleccionado, filtra por estado; si solo hay ciudad, por ciudad
+        if (selectedState && !estadoMatch) return false;
+        if (!selectedState && city && !ciudadMatch) return false;
+      }
+
       return true;
     });
-  }, [fecha, selectedTime]);
+  }, [fecha, selectedTime, selectedState, city]);
 
   // Clasificamos las sucursales filtradas en categorías del home
   const populares = sucursalesFiltradas.filter(s => s.calificacion && s.calificacion >= 4.7);
@@ -109,7 +104,6 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50/50">
-      <Navbar city={city} setCity={setCity} />
       <HeroSection 
         fecha={fecha}
         setFecha={setFecha}
@@ -144,6 +138,7 @@ export default function Home() {
           />
         )}
       </main>
+      <Footer />
     </div>
   );
 }

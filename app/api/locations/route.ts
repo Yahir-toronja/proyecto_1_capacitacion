@@ -3,6 +3,15 @@ import { NextResponse } from "next/server"
 // Caché en memoria para evitar hacer 32 peticiones HTTP en cada carga
 let cachedLocations: Array<{ estado: string; region: string[] }> | null = null;
 
+interface InegiState {
+  cve_ent: string;
+  nomgeo: string;
+}
+
+interface InegiMunicipality {
+  nomgeo: string;
+}
+
 async function getLocationsFromINEGI() {
   if (cachedLocations) {
     return cachedLocations;
@@ -16,14 +25,14 @@ async function getLocationsFromINEGI() {
 
     // 2. Obtener los municipios (AGEM) de todos los estados en paralelo
     const locations = await Promise.all(
-      statesList.map(async (state: any) => {
+      statesList.map(async (state: InegiState) => {
         try {
           const munResponse = await fetch(`https://gaia.inegi.org.mx/wscatgeo/v2/mgem/${state.cve_ent}`)
           const munData = await munResponse.json()
           const municipalities = munData.datos || []
           return {
             estado: state.nomgeo,
-            region: municipalities.map((m: any) => m.nomgeo),
+            region: municipalities.map((m: InegiMunicipality) => m.nomgeo),
           }
         } catch (err) {
           console.error(`Error al cargar municipios para el estado ${state.nomgeo}:`, err)
