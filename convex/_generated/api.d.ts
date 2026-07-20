@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as sucursales from "../sucursales.js";
 import type * as usuarios from "../usuarios.js";
 
 import type {
@@ -17,6 +18,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  sucursales: typeof sucursales;
   usuarios: typeof usuarios;
 }>;
 
