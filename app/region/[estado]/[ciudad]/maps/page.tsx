@@ -12,7 +12,11 @@ import {
 import { MapPin } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { parsearSucursales, MOCK_SUCURSALES, SucursalMock } from "@/lib/mock-data";
+import {
+  parsearSucursales,
+  MOCK_SUCURSALES,
+  SucursalMock,
+} from "@/lib/mock-data";
 import { getNearestTime } from "@/components/compartidos/heroSection";
 import { FiltrosMapa } from "@/components/mapa/FiltrosMapa";
 import { TarjetaRestauranteMapa } from "@/components/mapa/TarjetaRestauranteMapa";
@@ -35,7 +39,10 @@ export default function MapsRestaurante({
   // Intentamos cargar de Convex, si está cargando o vacío, usamos los mocks de respaldo
   const restaurantesRaw = useQuery(api.sucursales.listarConCalificacion);
   const sucursalesValidadas = React.useMemo(() => {
-    const datosBase = restaurantesRaw && restaurantesRaw.length > 0 ? restaurantesRaw : MOCK_SUCURSALES;
+    const datosBase =
+      restaurantesRaw && restaurantesRaw.length > 0
+        ? restaurantesRaw
+        : MOCK_SUCURSALES;
     return parsearSucursales(datosBase);
   }, [restaurantesRaw]);
 
@@ -117,7 +124,9 @@ export default function MapsRestaurante({
 
   // Obtener opciones únicas de tipos de comida para el select del filtro
   const opcionesComida = React.useMemo(() => {
-    const comidas = sucursalesPorUbicacion.map((r: SucursalMock) => r.tipoDeComida);
+    const comidas = sucursalesPorUbicacion.map(
+      (r: SucursalMock) => r.tipoDeComida,
+    );
     return Array.from(new Set(comidas));
   }, [sucursalesPorUbicacion]);
 
@@ -142,7 +151,11 @@ export default function MapsRestaurante({
       if (fecha) {
         const diaSemana = fecha.getDay(); // 0 = Domingo, 1 = Lunes, etc.
         // La Cabrera y Kyoto cierran los Domingos
-        if (diaSemana === 0 && (rest.nombre.includes("Cabrera") || rest.nombre.includes("Kyoto"))) return false;
+        if (
+          diaSemana === 0 &&
+          (rest.nombre.includes("Cabrera") || rest.nombre.includes("Kyoto"))
+        )
+          return false;
         // Osteria Bella Italia cierra los Lunes
         if (diaSemana === 1 && rest.nombre.includes("Osteria")) return false;
       }
@@ -150,14 +163,21 @@ export default function MapsRestaurante({
       // Filtro por hora seleccionada
       if (hora && rest.horariosReserva && rest.horariosReserva.length > 0) {
         const tieneHorarioDisponible = rest.horariosReserva.some(
-          (slot: string) => toMinutes(slot) >= minutosSeleccionados
+          (slot: string) => toMinutes(slot) >= minutosSeleccionados,
         );
         if (!tieneHorarioDisponible) return false;
       }
 
       return true;
     });
-  }, [sucursalesPorUbicacion, tipoComida, precioFiltro, fecha, hora, toMinutes]);
+  }, [
+    sucursalesPorUbicacion,
+    tipoComida,
+    precioFiltro,
+    fecha,
+    hora,
+    toMinutes,
+  ]);
 
   return (
     <div className="flex w-full h-[calc(100vh-80px)] overflow-hidden bg-white">

@@ -2,8 +2,11 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { Star, ChevronLeft, ChevronRight, UtensilsCrossed } from "lucide-react";
 import { SucursalMock } from "@/lib/mock-data";
+
+import { ModalFormularioReserva } from "./ModalFormularioReserva";
 
 // Tarjeta individual de Restaurante (Sucursal)
 export function RestaurantCard({
@@ -15,36 +18,34 @@ export function RestaurantCard({
   selectedTime?: string;
   fecha?: Date;
 }) {
-  const imageUrl =
-    sucursal.fotos?.[0] ||
-    "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&auto=format&fit=crop&q=80";
+  const [slotSeleccionado, setSlotSeleccionado] = React.useState<string | null>(null);
 
-  // Filtra los horariosReserva FIJOS de la sucursal:
-  // Solo muestra los slots que sean >= la hora seleccionada en el filtro.
-  // Los slots nunca se generan dinámicamente; son los datos reales de la sucursal.
+  const estadoSlug = (sucursal.estado || "mexico").toLowerCase().replace(/\s+/g, "-");
+  const ciudadSlug = (sucursal.ciudad || "cdmx").toLowerCase().replace(/\s+/g, "-");
+  const restUrl = `/region/${estadoSlug}/${ciudadSlug}/restuarante/${sucursal._id}`;
+
+  const tieneFotoReal = Boolean(sucursal.fotos && sucursal.fotos.length > 0);
+  const imageUrl = tieneFotoReal ? sucursal.fotos![0] : "";
+
   const availableSlots = React.useMemo(() => {
     const fixed = sucursal.horariosReserva || [];
     if (!selectedTime) return fixed;
 
-    // Convierte un string de hora "7:30 p.m." → minutos totales desde medianoche
     function toMinutes(timeStr: string): number {
-      const match = timeStr.match(/^(\d+):(\d+)\s*(a\.m\.|p\.m\.)$/i);
+      const match = timeStr.match(/^(\d+):(\d+)\s*(a\.m\.|p\.m\.)?$/i);
       if (!match) return -1;
       let h = parseInt(match[1], 10);
       const m = parseInt(match[2], 10);
-      const period = match[3].toLowerCase();
+      const period = match[3]?.toLowerCase();
       if (period === "p.m." && h !== 12) h += 12;
       if (period === "a.m." && h === 12) h = 0;
       return h * 60 + m;
     }
 
     const selectedMinutes = toMinutes(selectedTime);
-
-    // Solo mostramos los slots fijos que sean >= la hora del filtro
     return fixed.filter((slot) => toMinutes(slot) >= selectedMinutes);
   }, [selectedTime, sucursal.horariosReserva]);
 
-  // Formatea el texto de reserva según el día seleccionado
   const reservaLabel = React.useMemo(() => {
     if (!fecha) return "Reservar:";
     const today = new Date();
@@ -72,72 +73,102 @@ export function RestaurantCard({
     return `Reservar ${fecha.getDate()} ${months[fecha.getMonth()]}:`;
   }, [fecha]);
 
+  const totalResennasCount = (sucursal as any).totalResennas;
+
   return (
-    <div className="flex flex-col bg-white border border-gray-150 rounded-none overflow-hidden group shadow-sm hover:shadow-md transition-shadow w-[280px] shrink-0">
-      {/* Imagen con badge superior */}
-      <div className="relative h-44 w-full overflow-hidden bg-gray-100">
-        <Image
-          src={imageUrl}
-          alt={sucursal.nombre}
-          fill
-          sizes="(max-width: 768px) 100vw, 280px"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        {sucursal.etiquetas && sucursal.etiquetas.length > 0 && (
-          <span className="absolute top-3 left-3 bg-[#006847] text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1">
-            {sucursal.etiquetas[0]}
-          </span>
-        )}
-      </div>
+    <>
+      <div className="flex flex-col bg-white border border-gray-150 rounded-none overflow-hidden group shadow-sm hover:shadow-md transition-shadow w-[280px] shrink-0">
+        <Link href={restUrl} className="relative h-44 w-full overflow-hidden bg-[#004d34] block">
+          {tieneFotoReal ? (
+            <Image
+              src={imageUrl}
+              alt={sucursal.nombre}
+              fill
+              unoptimized
+              sizes="(max-width: 768px) 100vw, 280px"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-white text-center space-y-1">
+              <UtensilsCrossed className="w-8 h-8 text-emerald-300 mb-1" />
+              <span className="font-bold text-xs truncate max-w-[90%]">{sucursal.nombre}</span>
+              <span className="text-[10px] text-emerald-200">Sin foto de portada</span>
+            </div>
+          )}
 
-      {/* Contenido descriptivo */}
-      <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-bold text-gray-900 text-lg leading-tight group-hover:text-[#006847] transition-colors truncate">
-          {sucursal.nombre}
-        </h3>
+          {sucursal.etiquetas && sucursal.etiquetas.length > 0 && (
+            <span className="absolute top-3 left-3 bg-[#006847] text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1">
+              {sucursal.etiquetas[0]}
+            </span>
+          )}
+        </Link>
 
-        {/* Rating & reviews */}
-        <div className="flex items-center gap-1 mt-1 text-sm">
-          <Star className="h-4.5 w-4.5 fill-amber-400 text-amber-400 shrink-0" />
-          <span className="font-bold text-gray-800">
-            {sucursal.calificacion || "Nuevo"}
-          </span>
-          <span className="text-gray-400 text-xs">(100+ reseñas)</span>
-        </div>
+        <div className="p-4 flex flex-col flex-1">
+          <Link href={restUrl} className="block">
+            <h3 className="font-bold text-gray-900 text-lg leading-tight group-hover:text-[#006847] transition-colors truncate">
+              {sucursal.nombre}
+            </h3>
+          </Link>
 
-        {/* Cocina, Precios y Zona */}
-        <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-2 font-medium">
-          <span className="truncate">{sucursal.tipoDeComida}</span>
-          <span>•</span>
-          <span className="text-gray-700 font-semibold">
-            {sucursal.precios || "$$"}
-          </span>
-          <span>•</span>
-          <span className="truncate">{sucursal.zona}</span>
-        </div>
+          <div className="flex items-center gap-1.5 mt-1 text-sm">
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400 shrink-0" />
+            {sucursal.calificacion ? (
+              <>
+                <span className="font-bold text-gray-800">{sucursal.calificacion}</span>
+                <span className="text-gray-400 text-xs">
+                  ({totalResennasCount ?? 1} {totalResennasCount === 1 ? "reseña" : "reseñas"})
+                </span>
+              </>
+            ) : (
+              <span className="text-amber-800 bg-amber-50 border border-amber-200 text-[11px] font-semibold px-2 py-0.5 rounded">
+                Nuevo (Sin reseñas aún)
+              </span>
+            )}
+          </div>
 
-        {/* Reserva rápida: Botones de horarios */}
-        <div className="mt-4 pt-3 border-t border-gray-100">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">
-            {reservaLabel}
-          </p>
-          <div className="grid grid-cols-4 gap-1.5">
-            {availableSlots.map((time) => (
-              <button
-                key={time}
-                type="button"
-                className="bg-gray-50 hover:bg-[#e8003d] hover:text-white border border-gray-200 hover:border-[#e8003d] text-gray-700 font-bold text-[11px] py-1.5 text-center transition-all cursor-pointer rounded-none"
-                onClick={() =>
-                  alert(`Reservando ${sucursal.nombre} a las ${time}`)
-                }
-              >
-                {time}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-2 font-medium">
+            <span className="truncate">{sucursal.tipoDeComida}</span>
+            <span>•</span>
+            <span className="text-gray-700 font-semibold">
+              {sucursal.precios || "$$"}
+            </span>
+            <span>•</span>
+            <span className="truncate">{sucursal.zona}</span>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">
+              {reservaLabel}
+            </p>
+            <div className="grid grid-cols-4 gap-1.5">
+              {availableSlots.map((time) => (
+                <button
+                  key={time}
+                  type="button"
+                  className="bg-gray-50 hover:bg-[#e8003d] hover:text-white border border-gray-200 hover:border-[#e8003d] text-gray-700 font-bold text-[11px] py-1.5 text-center transition-all cursor-pointer rounded-none"
+                  onClick={() => setSlotSeleccionado(time)}
+                >
+                  {time}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Modal de Formulario de Reservación */}
+      {slotSeleccionado && (
+        <ModalFormularioReserva
+          sucursalId={sucursal._id}
+          nombreSucursal={sucursal.nombre}
+          direccionSucursal={sucursal.direccion}
+          horaSeleccionada={slotSeleccionado}
+          fechaSeleccionada={fecha || new Date()}
+          onClose={() => setSlotSeleccionado(null)}
+          onExito={(msg) => alert(msg)}
+        />
+      )}
+    </>
   );
 }
 
@@ -180,7 +211,6 @@ export function CategoryRow({
           )}
         </div>
 
-        {/* Controles de Navegación del Carrusel */}
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -201,7 +231,6 @@ export function CategoryRow({
         </div>
       </div>
 
-      {/* Contenedor horizontal con scroll */}
       <div
         ref={rowRef}
         className="flex gap-6 overflow-x-auto scroll-smooth pb-4 no-scrollbar snap-x snap-mandatory"

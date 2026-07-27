@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Ubuntu } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "@/components/compartidos/ConvexClientProvider";
-import { Navbar } from "@/components/compartidos/navbar";
 
 const ubuntu = Ubuntu({
   weight: ["300", "400", "500", "700"],
@@ -25,7 +24,6 @@ export default function RootLayout({
     <html lang="es" className={`${ubuntu.className} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ConvexClientProvider>
-          <Navbar />
           {children}
         </ConvexClientProvider>
       </body>

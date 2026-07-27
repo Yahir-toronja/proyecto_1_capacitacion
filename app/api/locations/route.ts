@@ -70,10 +70,28 @@ export async function GET(request: Request) {
         }
       )
       const data = await response.json()
-      return NextResponse.json(data)
+      
+      const address = data?.address || {}
+      const ciudad =
+        address.city ||
+        address.town ||
+        address.municipality ||
+        address.county ||
+        address.suburb ||
+        address.village ||
+        address.state_district ||
+        "";
+      const estado = address.state || address.region || "";
+
+      return NextResponse.json({
+        ciudad,
+        estado,
+        address: data?.address || null,
+        displayName: data?.display_name || ""
+      })
     } catch (error) {
       console.error("Error in reverse geocoding API:", error)
-      return NextResponse.json({ error: "Error de geolocalización" }, { status: 500 })
+      return NextResponse.json({ ciudad: "", estado: "", address: null, error: "Error de geolocalización" })
     }
   }
 

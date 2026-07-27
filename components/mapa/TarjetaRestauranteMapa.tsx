@@ -10,6 +10,8 @@ interface TarjetaRestauranteMapaProps {
 }
 
 export function TarjetaRestauranteMapa({ restaurante }: TarjetaRestauranteMapaProps) {
+  const totalResennasCount = (restaurante as any).totalResennas;
+
   return (
     <div className="flex gap-4 pb-6 border-b border-gray-100">
       {/* Imagen del restaurante */}
@@ -31,14 +33,22 @@ export function TarjetaRestauranteMapa({ restaurante }: TarjetaRestauranteMapaPr
           <h2 className="text-base font-bold text-gray-900 truncate">
             {restaurante.nombre}
           </h2>
-          <div className="flex items-center gap-1 text-xs text-gray-600 mt-1">
-            <div className="flex text-amber-400">
-              <Star className="w-3.5 h-3.5 fill-current" />
-            </div>
-            <span className="font-bold text-gray-900 ml-0.5">
-              {restaurante.calificacion || "Nuevo"}
-            </span>
-            <span>(100+ reseñas)</span>
+          <div className="flex items-center gap-1.5 text-xs text-gray-600 mt-1">
+            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
+            {restaurante.calificacion ? (
+              <>
+                <span className="font-bold text-gray-900 ml-0.5">
+                  {restaurante.calificacion}
+                </span>
+                <span className="text-gray-400">
+                  ({totalResennasCount ?? 1} {totalResennasCount === 1 ? "reseña" : "reseñas"})
+                </span>
+              </>
+            ) : (
+              <span className="text-amber-800 bg-amber-50 border border-amber-200 text-[10px] font-semibold px-1.5 py-0.5 rounded">
+                Nuevo (Sin reseñas aún)
+              </span>
+            )}
           </div>
           <p className="text-xs text-gray-600 mt-1">
             {restaurante.precios || "$$"} • {restaurante.tipoDeComida} •{" "}
@@ -48,7 +58,7 @@ export function TarjetaRestauranteMapa({ restaurante }: TarjetaRestauranteMapaPr
 
         {/* Botones de horarios */}
         <div className="flex gap-1.5 mt-3 flex-wrap">
-          {(restaurante.horariosReserva || [" "])
+          {(restaurante.horariosReserva || ["14:00", "15:00", "19:00", "20:00"])
             .slice(0, 4)
             .map((hora: string, i: number) => (
               <button
