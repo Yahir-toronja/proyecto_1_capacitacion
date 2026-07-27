@@ -41,8 +41,33 @@ export default function SucursalesRestaurantePage() {
 
   const [formData, setFormData] = useState<SucursalFormState>(initialFormState);
 
-  const misSucursales =
-    datosRed?.sucursales.filter((s) => s.franquiciaId === franquicia?._id) || [];
+  interface SucursalItem {
+    _id: Id<"sucursales">;
+    nombre?: string;
+    descripcion?: string;
+    direccion?: string;
+    ciudad?: string;
+    estado?: string;
+    pais?: string;
+    postal?: string;
+    telefono?: string;
+    horarios?: string;
+    capacidad?: number;
+    maxPersonasPorReserva?: number;
+    tipoDeComida?: string;
+    activo?: boolean;
+    zona?: string;
+    precios?: string;
+    ubicacion?: {
+      lat: number;
+      lng: number;
+    };
+    fotos?: string[];
+    horariosReserva?: string[];
+    franquiciaId?: Id<"franquicias">;
+  }
+
+  const misSucursales = (datosRed?.sucursales.filter((s) => s.franquiciaId === franquicia?._id) || []) as SucursalItem[];
   const targetSucursalId = sucursalAsignadaId || misSucursales[0]?._id;
 
   // Redirección si es Staff o Encargado a su sucursal asignada
@@ -59,7 +84,7 @@ export default function SucursalesRestaurantePage() {
     setModalOpen(true);
   }
 
-  function handleAbrirEdicion(sucursal: any) {
+  function handleAbrirEdicion(sucursal: SucursalItem) {
     setSucursalEditarId(sucursal._id);
     setFormData({
       _id: sucursal._id,
@@ -79,8 +104,8 @@ export default function SucursalesRestaurantePage() {
       zona: sucursal.zona || "",
       precios: sucursal.precios || "$$",
       fotos: sucursal.fotos || [],
-      lat: sucursal.ubicacion?.lat || 24.0277,
-      lng: sucursal.ubicacion?.lng || -104.6532,
+      lat: sucursal.ubicacion?.lat,
+      lng: sucursal.ubicacion?.lng,
       horariosReserva: sucursal.horariosReserva || ["13:00 p.m.", "14:30 p.m.", "19:00 p.m.", "20:30 p.m."],
     });
     setErrorMsg(null);
@@ -171,9 +196,10 @@ export default function SucursalesRestaurantePage() {
         });
       }
       setModalOpen(false);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      setErrorMsg(e.message || "Error al guardar los datos de la sucursal.");
+      const msg = e instanceof Error ? e.message : "Error al guardar los datos de la sucursal.";
+      setErrorMsg(msg);
     } finally {
       setGuardando(false);
     }
@@ -215,7 +241,7 @@ export default function SucursalesRestaurantePage() {
           {misSucursales.map((sucursal) => (
             <SucursalCard
               key={sucursal._id}
-              sucursal={sucursal as any}
+              sucursal={sucursal as unknown as Parameters<typeof SucursalCard>[0]["sucursal"]}
               procesandoId={procesandoId}
               onAbrirEdicion={handleAbrirEdicion}
               onToggleSucursal={handleToggleSucursal}

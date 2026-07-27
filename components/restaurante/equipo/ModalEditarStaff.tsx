@@ -39,9 +39,10 @@ export function ModalEditarStaff({
         sucursalId: sucursalId ? (sucursalId as Id<"sucursales">) : undefined,
         rol,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Ocurrio un error al actualizar los datos del colaborador.");
+      const msg = err instanceof Error ? err.message : "Ocurrio un error al actualizar los datos del colaborador.";
+      setErrorMsg(msg);
     }
   }
 

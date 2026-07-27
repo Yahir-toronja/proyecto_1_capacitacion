@@ -167,7 +167,7 @@ export default function SucursalEquipoPage({
       {/* Modal Agregar Staff */}
       {modalOpen && sucursal && (
         <ModalAgregarStaff
-          sucursales={misSucursales.length > 0 ? misSucursales : [sucursal as any]}
+          sucursales={misSucursales.length > 0 ? misSucursales : [sucursal as unknown as { _id: Id<"sucursales">; nombre: string; ciudad: string }]}
           sucursalInicialId={idConvex}
           bloquearSucursal={true}
           guardando={guardando}

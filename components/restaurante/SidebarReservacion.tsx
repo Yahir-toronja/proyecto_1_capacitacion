@@ -36,7 +36,7 @@ export function SidebarReservacion({ restaurante }: SidebarReservacionProps) {
   }, [restaurante.horariosReserva]);
 
   // Límite máximo de comensales por reservación configurado por la sucursal
-  const maxGrupoReserva = (restaurante as any).maxPersonasPorReserva || 20;
+  const maxGrupoReserva = ((restaurante as unknown as Record<string, unknown>).maxPersonasPorReserva as number | undefined) || 20;
 
   const opcionesPersonas = React.useMemo(() => {
     const opciones: string[] = [];

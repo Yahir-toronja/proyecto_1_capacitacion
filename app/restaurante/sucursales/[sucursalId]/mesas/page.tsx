@@ -55,7 +55,7 @@ export default function SucursalMesasPage({
   const listaReservas = reservasConvex || [];
 
   const reservasDisponiblesParaAsignar = listaReservas.filter(
-    (r: any) => r.estado === "pendiente" || r.estado === "confirmada"
+    (r: Record<string, unknown> & { estado: string }) => r.estado === "pendiente" || r.estado === "confirmada"
   );
 
   async function handleCrearMesa(datos: {
@@ -67,11 +67,18 @@ export default function SucursalMesasPage({
     if (!sucursal) return;
     setGuardando(true);
     try {
+      const mapaTipos: Record<string, "estandar" | "terraza" | "vip" | "barra"> = {
+        "Salón Principal": "estandar",
+        "Exterior / Terraza": "terraza",
+        "V.I.P.": "vip",
+        "Bar / Barra": "barra",
+        "Privado": "vip",
+      };
       await crearMesa({
         sucursalId: sucursal._id,
         idNumero: datos.idNumero,
         capacidad: datos.capacidad,
-        tipoMesa: datos.tipoMesa as any,
+        tipoMesa: mapaTipos[datos.tipoMesa] || "estandar",
       });
       setModalAgregarOpen(false);
     } catch (e) {

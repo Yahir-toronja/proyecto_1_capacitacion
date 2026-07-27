@@ -102,7 +102,7 @@ export default function SucursalPedidosPage({
     }
   }
 
-  const listaPedidos: PedidoItem[] = (pedidosConvex || []) as any[];
+  const listaPedidos: PedidoItem[] = (pedidosConvex || []) as unknown as PedidoItem[];
   const pedidosFiltrados = listaPedidos.filter((p) => {
     if (filtroEstado === "activos")
       return p.estado === "recibido" || p.estado === "en_preparacion" || p.estado === "listo";

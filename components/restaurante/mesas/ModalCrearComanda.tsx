@@ -27,6 +27,13 @@ interface ModalCrearComandaProps {
   }) => Promise<void>;
 }
 
+interface PlatilloItem {
+  _id: Id<"menu">;
+  nombre: string;
+  precio: number;
+  activo?: boolean;
+}
+
 export function ModalCrearComanda({
   franquiciaId,
   sucursalId,
@@ -43,7 +50,7 @@ export function ModalCrearComanda({
   const [tipo, setTipo] = useState<"mesa" | "recoger">(mesaId ? "mesa" : "recoger");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  function agregarPlatillo(p: any) {
+  function agregarPlatillo(p: PlatilloItem) {
     setCarrito((prev) => {
       const nuevo = new Map(prev);
       const itemExistente = nuevo.get(p._id);
@@ -97,13 +104,14 @@ export function ModalCrearComanda({
           notas: it.notas,
         })),
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      setErrorMsg(e.message || "Error al enviar la comanda.");
+      const msg = e instanceof Error ? e.message : "Error al enviar la comanda.";
+      setErrorMsg(msg);
     }
   }
 
-  const listaPlatillos = Array.isArray(platillos) ? platillos : [];
+  const listaPlatillos = (platillos || []) as PlatilloItem[];
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -168,8 +176,8 @@ export function ModalCrearComanda({
             ) : (
               <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
                 {listaPlatillos
-                  .filter((p: any) => p.activo)
-                  .map((p: any) => (
+                  .filter((p: PlatilloItem) => p.activo)
+                  .map((p: PlatilloItem) => (
                     <div
                       key={p._id}
                       className="p-3 bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 rounded-2xl flex items-center justify-between transition-colors"

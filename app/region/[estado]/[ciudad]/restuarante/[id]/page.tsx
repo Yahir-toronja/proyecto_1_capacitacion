@@ -71,7 +71,7 @@ export default function RestaurantePage({
   }
 
   const fotos = restaurante.fotos || [];
-  const totalResennas = (restaurante as any).totalResennas;
+  const totalResennas = (restaurante as unknown as { totalResennas?: number }).totalResennas;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50/50">

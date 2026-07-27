@@ -1,6 +1,11 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { api } from "./_generated/api";
+import { Doc, Id } from "./_generated/dataModel";
+import { FunctionReference } from "convex/server";
+
+// Dynamic action reference helper without explicit any
+const emailsApi = api.emails as unknown as Record<string, FunctionReference<"action">>;
 
 /**
  * Cuenta las reservas del día para una sucursal.
@@ -37,7 +42,7 @@ export const listarPorCliente = query({
     correo: v.optional(v.string()),
   },
   handler: async (ctx, { clienteId, correo }) => {
-    let filtradas: Array<any> = [];
+    let filtradas: Array<Doc<"reservas">> = [];
 
     // 1. Si tenemos clienteId, consultar por el índice eficiente por_cliente
     if (clienteId) {
@@ -164,12 +169,12 @@ export const cambiarEstado = mutation({
       const sucursal = await ctx.db.get(reserva.sucursalId);
       const fechaObj = new Date(reserva.fecha);
 
-      await ctx.scheduler.runAfter(0, (api as any).emails.enviarCancelacionReserva, {
+      await ctx.scheduler.runAfter(0, emailsApi.enviarCancelacionReserva, {
         destinatario: reserva.correo,
         nombreCliente: reserva.nombre,
         nombreRestaurante: sucursal?.nombre || "Restaurante",
         fecha: fechaObj.toLocaleDateString("es-MX"),
-        codigoReserva: reservaId.slice(-8).toUpperCase(),
+        codigoReserva: (reservaId as string).slice(-8).toUpperCase(),
       });
     }
 
@@ -304,11 +309,11 @@ export const crearReserva = mutation({
       hour: "2-digit",
       minute: "2-digit",
     });
-    const codigoReserva = reservaId.slice(-8).toUpperCase();
+    const codigoReserva = (reservaId as string).slice(-8).toUpperCase();
 
     // Confirmación al cliente si proporcionó correo
     if (args.correo) {
-      await ctx.scheduler.runAfter(0, (api as any).emails.enviarConfirmacionReserva, {
+      await ctx.scheduler.runAfter(0, emailsApi.enviarConfirmacionReserva, {
         destinatario: args.correo.trim(),
         nombreCliente: args.nombre.trim(),
         nombreRestaurante: sucursal.nombre,
@@ -326,7 +331,7 @@ export const crearReserva = mutation({
       : null;
 
     if (franquicia?.correo) {
-      await ctx.scheduler.runAfter(0, (api as any).emails.notificarNuevaReservaAlRestaurante, {
+      await ctx.scheduler.runAfter(0, emailsApi.notificarNuevaReservaAlRestaurante, {
         destinatario: franquicia.correo.trim(),
         nombreCliente: args.nombre.trim(),
         telefono: args.telefono?.trim(),

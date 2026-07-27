@@ -50,7 +50,7 @@ export function InfoRestaurante({ restaurante }: InfoRestauranteProps) {
     }
   }
 
-  const totalResennasCount = (restaurante as any).totalResennas;
+  const totalResennasCount = (restaurante as unknown as { totalResennas?: number }).totalResennas;
 
   return (
     <div className="space-y-6">

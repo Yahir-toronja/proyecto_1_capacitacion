@@ -175,9 +175,10 @@ export function ModalFormularioReserva({
       });
 
       onExito(`¡Reservación confirmada en ${nombreSucursal}! Tu código es #RES-${reservaId}`);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Ocurrió un error al procesar tu reservación.");
+      const msg = err instanceof Error ? err.message : "Ocurrió un error al procesar tu reservación.";
+      setErrorMsg(msg);
     } finally {
       setGuardando(false);
     }

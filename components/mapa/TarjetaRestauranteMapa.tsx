@@ -10,7 +10,7 @@ interface TarjetaRestauranteMapaProps {
 }
 
 export function TarjetaRestauranteMapa({ restaurante }: TarjetaRestauranteMapaProps) {
-  const totalResennasCount = (restaurante as any).totalResennas;
+  const totalResennasCount = (restaurante as unknown as { totalResennas?: number }).totalResennas;
 
   return (
     <div className="flex gap-4 pb-6 border-b border-gray-100">

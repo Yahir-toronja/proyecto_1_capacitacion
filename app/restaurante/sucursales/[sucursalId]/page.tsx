@@ -131,9 +131,10 @@ export default function SucursalDedicadaDashboardPage({
         horariosReserva: formData.horariosReserva,
       });
       setModalEditOpen(false);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Error al actualizar la sucursal.");
+      const msg = err instanceof Error ? err.message : "Error al actualizar la sucursal.";
+      setErrorMsg(msg);
     } finally {
       setGuardando(false);
     }

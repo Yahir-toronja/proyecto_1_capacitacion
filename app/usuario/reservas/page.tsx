@@ -26,7 +26,7 @@ export default function ReservasUsuarioPage() {
       : "skip"
   );
 
-  const listaReservas = (reservasConvex || []).map((r: any) => ({
+  const listaReservas = (reservasConvex || []).map((r: Record<string, unknown> & { _id: string; sucursalNombre?: string; ciudad?: string; direccion?: string; fecha: number; hora?: string; numeroPersonas: number; estado: string; mesaNombre?: string }) => ({
     id: r._id,
     restaurante: r.sucursalNombre,
     ciudad: r.ciudad,

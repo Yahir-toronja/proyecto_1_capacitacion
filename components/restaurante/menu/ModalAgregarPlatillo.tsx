@@ -4,18 +4,20 @@ import { useState } from "react";
 import { X, Utensils, CheckCircle2, AlertCircle } from "lucide-react";
 import { Id } from "@/convex/_generated/dataModel";
 
+export interface PlatilloEditarItem {
+  _id: Id<"menu">;
+  nombre: string;
+  precio: number;
+  descripcion?: string;
+  urlImagen?: string;
+  ingredientes?: string | string[];
+  activo?: boolean;
+}
+
 interface ModalAgregarPlatilloProps {
   franquiciaId: Id<"franquicias">;
   sucursales: Array<{ _id: Id<"sucursales">; nombre: string; ciudad: string }>;
-  platilloEditar?: {
-    _id: Id<"menu">;
-    nombre: string;
-    precio: number;
-    descripcion?: string;
-    urlImagen?: string;
-    ingredientes?: string;
-    activo: boolean;
-  } | null;
+  platilloEditar?: PlatilloEditarItem | null;
   guardando: boolean;
   onClose: () => void;
   onSubmit: (datos: {
@@ -42,7 +44,11 @@ export function ModalAgregarPlatillo({
   const [precio, setPrecio] = useState<number | "">(platilloEditar?.precio ?? "");
   const [descripcion, setDescripcion] = useState(platilloEditar?.descripcion || "");
   const [urlImagen, setUrlImagen] = useState(platilloEditar?.urlImagen || "");
-  const [ingredientes, setIngredientes] = useState(platilloEditar?.ingredientes || "");
+  const [ingredientes, setIngredientes] = useState(
+    Array.isArray(platilloEditar?.ingredientes)
+      ? platilloEditar.ingredientes.join(", ")
+      : platilloEditar?.ingredientes || ""
+  );
   const [sucursalId, setSucursalId] = useState<string>("");
   const [activo, setActivo] = useState<boolean>(platilloEditar?.activo ?? true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -66,9 +72,10 @@ export function ModalAgregarPlatillo({
         platilloId: platilloEditar?._id,
         activo,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Error al guardar el platillo.");
+      const msg = err instanceof Error ? err.message : "Error al guardar el platillo.";
+      setErrorMsg(msg);
     }
   }
 

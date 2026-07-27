@@ -28,28 +28,36 @@ export default function ReportesVentasPage() {
   const [periodoFiltro, setPeriodoFiltro] = useState<string>("mes");
 
   const metricas = useMemo(() => {
-    const listaPedidos = (pedidosConvex || []) as any[];
+    type PedidoRecord = Record<string, unknown> & {
+      _creationTime?: number;
+      sucursalId?: string;
+      estado?: string;
+      itemsDetalle?: Array<{ id: string; nombre: string; cantidad: number; precio: number }>;
+      totalCalculado?: number;
+      total?: number;
+    };
+    const listaPedidos = (pedidosConvex || []) as PedidoRecord[];
 
     // Calcular límite de tiempo según el período seleccionado
-    const ahora = Date.now();
     const inicioDia = new Date();
     inicioDia.setHours(0, 0, 0, 0);
+    const ahoraMs = Date.now();
     const limiteMs: Record<string, number> = {
       hoy: inicioDia.getTime(),
-      semana: ahora - 7 * 24 * 60 * 60 * 1000,
-      mes: ahora - 30 * 24 * 60 * 60 * 1000,
+      semana: ahoraMs - 7 * 24 * 60 * 60 * 1000,
+      mes: ahoraMs - 30 * 24 * 60 * 60 * 1000,
       todo: 0,
     };
     const desde = limiteMs[periodoFiltro] ?? 0;
 
-    const filtradosPorSucursal = listaPedidos.filter((p: any) => {
+    const filtradosPorSucursal = listaPedidos.filter((p: PedidoRecord) => {
       if (sucursalFiltro !== "todas" && p.sucursalId !== sucursalFiltro) return false;
       // Filtrar por período usando _creationTime (timestamp de Convex)
       if (desde > 0 && p._creationTime && p._creationTime < desde) return false;
       return true;
     });
 
-    const activos = filtradosPorSucursal.filter((p: any) => p.estado !== "cancelado");
+    const activos = filtradosPorSucursal.filter((p: PedidoRecord) => p.estado !== "cancelado");
 
     let totalVentas = 0;
     const platillosMap = new Map<string, { nombre: string; cantidad: number; ingreso: number }>();

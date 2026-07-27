@@ -91,7 +91,7 @@ export default function PerfilUsuarioPage() {
 
   // Calcular reservaciones activas (pendiente o confirmada)
   const reservasActivas = listaReservas.filter(
-    (r: any) => r.estado === "pendiente" || r.estado === "confirmada"
+    (r: Record<string, unknown> & { estado: string }) => r.estado === "pendiente" || r.estado === "confirmada"
   );
 
   const reservasAMostrar =
@@ -303,7 +303,7 @@ export default function PerfilUsuarioPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {listaFavoritos.map((fav: any) => {
+            {listaFavoritos.map((fav) => {
               const r = fav.sucursal;
               if (!r) return null;
               const linkUrl = `/region/${r.estado}/${r.ciudad}/restaurante/${r._id}`;
@@ -394,7 +394,7 @@ export default function PerfilUsuarioPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {reservasAMostrar.map((reserva: any) => {
+            {reservasAMostrar.map((reserva: Record<string, unknown> & { _id: string; fecha: number; estado: string; sucursalNombre?: string; hora?: string; numeroPersonas?: number; mesaNombre?: string; direccion?: string }) => {
               const fechaObj = new Date(reserva.fecha);
               const fechaLegible = fechaObj.toLocaleDateString("es-MX", {
                 weekday: "short",

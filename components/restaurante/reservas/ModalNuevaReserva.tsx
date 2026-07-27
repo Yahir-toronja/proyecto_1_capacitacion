@@ -71,9 +71,10 @@ export function ModalNuevaReserva({
         fecha: fechaMs,
         nota: nota.trim() || undefined,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Ocurrió un error al registrar la reservación.");
+      const msg = err instanceof Error ? err.message : "Ocurrió un error al registrar la reservación.";
+      setErrorMsg(msg);
     }
   }
 

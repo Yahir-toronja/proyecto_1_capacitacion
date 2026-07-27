@@ -52,9 +52,10 @@ export function ModalAgregarStaff({
         sucursalId: sucursalId ? (sucursalId as Id<"sucursales">) : undefined,
         rol,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Ocurrió un error al registrar el personal.");
+      const msg = err instanceof Error ? err.message : "Ocurrió un error al registrar el personal.";
+      setErrorMsg(msg);
     }
   }
 

@@ -77,7 +77,7 @@ export const agregarMiembroPersonal = mutation({
 
     // Buscar si ya existe el usuario por su correo (insensible a mayúsculas/minúsculas)
     const todosUsuarios = await ctx.db.query("usuarios").collect();
-    let usuario = todosUsuarios.find(
+    const usuario = todosUsuarios.find(
       (u) => u.email && u.email.trim().toLowerCase() === emailNorm
     );
 

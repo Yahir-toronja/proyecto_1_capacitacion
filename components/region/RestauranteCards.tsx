@@ -73,7 +73,7 @@ export function RestaurantCard({
     return `Reservar ${fecha.getDate()} ${months[fecha.getMonth()]}:`;
   }, [fecha]);
 
-  const totalResennasCount = (sucursal as any).totalResennas;
+  const totalResennasCount = (sucursal as unknown as { totalResennas?: number }).totalResennas;
 
   return (
     <>

@@ -56,14 +56,14 @@ export default function RestauranteDashboardPage() {
   );
 
   const totalVentasDia = React.useMemo(() => {
-    const pedidos = (pedidosConvex || []) as any[];
+    const pedidos = (pedidosConvex || []) as Array<Record<string, unknown> & { estado?: string; _creationTime?: number; totalCalculado?: number; total?: number }>;
     const inicioHoy = new Date();
     inicioHoy.setHours(0, 0, 0, 0);
     const timestampHoy = inicioHoy.getTime();
 
     return pedidos
-      .filter((p: any) => p.estado !== "cancelado" && (p._creationTime ? p._creationTime >= timestampHoy : true))
-      .reduce((acc: number, p: any) => acc + (p.totalCalculado || p.total || 0), 0);
+      .filter((p) => p.estado !== "cancelado" && (p._creationTime ? p._creationTime >= timestampHoy : true))
+      .reduce((acc: number, p) => acc + (p.totalCalculado || p.total || 0), 0);
   }, [pedidosConvex]);
 
   return (

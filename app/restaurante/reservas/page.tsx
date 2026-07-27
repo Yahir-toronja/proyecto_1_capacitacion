@@ -96,7 +96,7 @@ export default function ReservasRestaurantePage() {
     }
   }
 
-  const listaReservas: ReservaItem[] = (reservasConvex || []).map((r: any) => ({
+  const listaReservas: ReservaItem[] = (reservasConvex || []).map((r: Record<string, unknown> & { _id: Id<"reservas">; nombre: string; correo?: string; telefono?: string; fecha: number; numeroPersonas: number; estado: "pendiente" | "confirmada" | "cancelada" | "completada"; sucursalId: Id<"sucursales">; sucursalNombre: string; mesaId?: Id<"mesas">; mesaNombre?: string; nota?: string }) => ({
     _id: r._id,
     nombreCliente: r.nombre,
     correoCliente: r.correo || "Sin correo",

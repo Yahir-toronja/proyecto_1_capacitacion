@@ -30,7 +30,7 @@ interface SucursalCardProps {
     precios?: string;
   };
   procesandoId: string | null;
-  onAbrirEdicion: (sucursal: any) => void;
+  onAbrirEdicion: (sucursal: SucursalCardProps["sucursal"]) => void;
   onToggleSucursal: (sucursalId: Id<"sucursales">, estadoActual: boolean) => void;
   onEliminarSucursal: (sucursalId: Id<"sucursales">, nombre: string) => void;
 }

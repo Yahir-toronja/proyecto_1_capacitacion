@@ -102,7 +102,7 @@ export default function PedidosRestaurantePage() {
     }
   }
 
-  const listaPedidos: PedidoItem[] = (pedidosConvex || []) as any[];
+  const listaPedidos: PedidoItem[] = (pedidosConvex || []) as unknown as PedidoItem[];
 
   const pedidosFiltrados = listaPedidos.filter((p) => {
     if (filtroSucursal !== "todas" && p.sucursalId !== filtroSucursal) return false;

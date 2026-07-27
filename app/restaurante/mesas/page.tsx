@@ -70,11 +70,18 @@ export default function MesasRestaurantePage() {
   }) {
     setGuardando(true);
     try {
+      const mapaTipos: Record<string, "estandar" | "terraza" | "vip" | "barra"> = {
+        "Salón Principal": "estandar",
+        "Exterior / Terraza": "terraza",
+        "V.I.P.": "vip",
+        "Bar / Barra": "barra",
+        "Privado": "vip",
+      };
       await crearMesa({
         sucursalId: datos.sucursalId,
         idNumero: datos.idNumero,
         capacidad: datos.capacidad,
-        tipoMesa: datos.tipoMesa as any,
+        tipoMesa: mapaTipos[datos.tipoMesa] || "estandar",
       });
       setModalAgregarOpen(false);
     } catch (e) {

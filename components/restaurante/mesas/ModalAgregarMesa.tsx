@@ -43,9 +43,10 @@ export function ModalAgregarMesa({
         capacidad: Number(capacidad) || 2,
         tipoMesa: tipoMesa.trim() || "Salón Principal",
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Ocurrió un error al registrar la mesa.");
+      const msg = err instanceof Error ? err.message : "Ocurrió un error al registrar la mesa.";
+      setErrorMsg(msg);
     }
   }
 

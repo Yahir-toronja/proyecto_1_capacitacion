@@ -9,7 +9,7 @@ import Link from "next/link";
 import { BookOpen, Plus, Utensils, Edit3, Trash2, Tag, ArrowLeft, Store, Building2, Filter } from "lucide-react";
 import { Id } from "@/convex/_generated/dataModel";
 
-import { ModalAgregarPlatillo } from "@/components/restaurante/menu/ModalAgregarPlatillo";
+import { ModalAgregarPlatillo, PlatilloEditarItem } from "@/components/restaurante/menu/ModalAgregarPlatillo";
 
 export default function SucursalMenuPage({
   params,
@@ -37,12 +37,26 @@ export default function SucursalMenuPage({
   const toggleActivoPlatillo = useMutation(api.menu.toggleActivoPlatillo);
   const eliminarPlatillo = useMutation(api.menu.eliminarPlatillo);
 
+  interface SucursalMenuItemRaw {
+    _id: Id<"menu">;
+    nombre: string;
+    precio: number;
+    activo?: boolean;
+    sucursalId?: Id<"sucursales">;
+    categoria?: string;
+    descripcion?: string;
+    urlImagen?: string;
+    ingredientes?: string | string[];
+    precioSucursal: number;
+    tienePrecioPersonalizado?: boolean;
+  }
+
   const [modalOpen, setModalOpen] = useState(false);
-  const [platilloEditar, setPlatilloEditar] = useState<any>(null);
+  const [platilloEditar, setPlatilloEditar] = useState<SucursalMenuItemRaw | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [filtroEstado, setFiltroEstado] = useState<string>("todos");
 
-  const listaPlatillos: any[] = platillosConvex || [];
+  const listaPlatillos = (platillosConvex || []) as SucursalMenuItemRaw[];
   const platillosFiltrados = listaPlatillos.filter((p) => {
     if (filtroEstado === "disponibles") return p.activo;
     if (filtroEstado === "agotados") return !p.activo;
@@ -214,9 +228,9 @@ export default function SucursalMenuPage({
                   </div>
                   <div className="text-right">
                     <span className="font-black text-emerald-800 text-base block">
-                      ${item.precioSucursal.toFixed(2)}
+                      ${(item.precioSucursal as number).toFixed(2)}
                     </span>
-                    {item.tienePrecioPersonalizado && (
+                    {Boolean(item.tienePrecioPersonalizado) && (
                       <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 font-bold block">
                         Precio Sucursal
                       </span>
@@ -226,14 +240,14 @@ export default function SucursalMenuPage({
 
                 {item.descripcion && (
                   <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {item.descripcion}
+                    {String(item.descripcion)}
                   </p>
                 )}
 
                 {item.ingredientes && (
                   <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                     <Tag className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span className="truncate">{item.ingredientes}</span>
+                    <span className="truncate">{Array.isArray(item.ingredientes) ? item.ingredientes.join(", ") : String(item.ingredientes)}</span>
                   </div>
                 )}
 
@@ -265,7 +279,7 @@ export default function SucursalMenuPage({
               {/* Botones de acción */}
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 mt-4">
                 <button
-                  onClick={() => handleToggleEstado(item._id, item.activo)}
+                  onClick={() => handleToggleEstado(item._id, Boolean(item.activo))}
                   className={`text-xs font-extrabold px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                     item.activo
                       ? "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -306,7 +320,7 @@ export default function SucursalMenuPage({
       {modalOpen && sucursal && (
         <ModalAgregarPlatillo
           franquiciaId={sucursal.franquiciaId}
-          platilloEditar={platilloEditar}
+          platilloEditar={platilloEditar as PlatilloEditarItem | null}
           sucursales={[sucursal]}
           guardando={guardando}
           onClose={() => {

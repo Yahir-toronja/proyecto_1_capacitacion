@@ -90,9 +90,10 @@ export function SeccionResennasRestaurante({
         setExitoMsg(null);
         setComentario("");
       }, 1500);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(err.message || "Error al publicar tu reseña.");
+      const msg = err instanceof Error ? err.message : "Error al publicar tu reseña.";
+      setErrorMsg(msg);
     } finally {
       setGuardando(false);
     }

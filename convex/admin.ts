@@ -2,6 +2,10 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { api } from "./_generated/api";
 
+import { FunctionReference } from "convex/server";
+
+const emailsApi = api.emails as unknown as Record<string, FunctionReference<"action">>;
+
 export const registrarRestauranteCompleto = mutation({
   args: {
     // Datos de Franquicia
@@ -77,7 +81,7 @@ export const registrarRestauranteCompleto = mutation({
     });
 
     // 4. Vincular usuario a la franquicia recién creada
-    let usuarioExistente = await ctx.db
+    const usuarioExistente = await ctx.db
       .query("usuarios")
       .filter((q) => q.eq(q.field("idClerk"), identity.subject))
       .first();
@@ -160,7 +164,7 @@ export const aprobarFranquicia = mutation({
     }
 
     // 3. Crear o reutilizar usuario en nuestra tabla
-    let usuarioExistente = await ctx.db
+    const usuarioExistente = await ctx.db
       .query("usuarios")
       .filter((q) =>
         q.or(
@@ -204,7 +208,7 @@ export const aprobarFranquicia = mutation({
     // 5. Enviar correo de bienvenida tras aprobación mediante Resend
     if (args.email || franquicia?.correo) {
       const emailDestino = args.email || franquicia?.correo || "";
-      await ctx.scheduler.runAfter(0, (api as any).emails.enviarBienvenidaFranquicia, {
+      await ctx.scheduler.runAfter(0, emailsApi.enviarBienvenidaFranquicia, {
         destinatario: emailDestino,
         nombreFranquicia: franquicia?.nombre || "Tu Franquicia",
         plan: franquicia?.plan || "basico",

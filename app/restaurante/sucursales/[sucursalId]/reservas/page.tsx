@@ -42,7 +42,7 @@ export default function SucursalReservasPage({
   const [guardando, setGuardando] = useState(false);
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
 
-  const rawReservas: any[] = reservasConvex || [];
+  const rawReservas = (reservasConvex || []) as Array<Record<string, unknown> & { _id: Id<"reservas">; nombre?: string; correo?: string; telefono?: string; fecha: number; numeroPersonas: number; estado: "pendiente" | "confirmada" | "cancelada" | "completada"; sucursalId: Id<"sucursales">; sucursalNombre?: string; mesaId?: Id<"mesas">; mesaNombre?: string; nota?: string }>;
 
   const listaReservas: ReservaItem[] = rawReservas.map((r) => ({
     _id: r._id,
@@ -194,7 +194,7 @@ export default function SucursalReservasPage({
       {/* Modal Nueva Reserva */}
       {modalNuevaOpen && sucursal && (
         <ModalNuevaReserva
-          sucursales={[sucursal as any]}
+          sucursales={[sucursal as unknown as { _id: Id<"sucursales">; nombre: string; ciudad: string }]}
           guardando={guardando}
           onClose={() => setModalNuevaOpen(false)}
           onSubmit={handleCrearReservaSubmit}

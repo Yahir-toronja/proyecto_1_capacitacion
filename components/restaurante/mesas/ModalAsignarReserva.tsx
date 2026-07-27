@@ -45,9 +45,10 @@ export function ModalAsignarReserva({
     try {
       setErrorMsg(null);
       await onConfirmar(reservaId as Id<"reservas">);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      setErrorMsg(e.message || "Error al asignar la reservación.");
+      const msg = e instanceof Error ? e.message : "Error al asignar la reservación.";
+      setErrorMsg(msg);
     }
   }
 

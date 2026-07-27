@@ -7,7 +7,7 @@ import { useState } from "react";
 import { BookOpen, Plus, Utensils, Edit3, Trash2, Tag, Store, Building2, Filter } from "lucide-react";
 import { Id } from "@/convex/_generated/dataModel";
 
-import { ModalAgregarPlatillo } from "@/components/restaurante/menu/ModalAgregarPlatillo";
+import { ModalAgregarPlatillo, PlatilloEditarItem } from "@/components/restaurante/menu/ModalAgregarPlatillo";
 
 export default function MenuRestaurantePage() {
   const { user } = useUser();
@@ -38,7 +38,7 @@ export default function MenuRestaurantePage() {
   const puedeEliminar = rol === "dueno_franquicia";
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [platilloEditar, setPlatilloEditar] = useState<any>(null);
+  const [platilloEditar, setPlatilloEditar] = useState<PlatilloEditarItem | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [filtroEstado, setFiltroEstado] = useState<string>("todos");
 
