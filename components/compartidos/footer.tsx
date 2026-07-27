@@ -20,13 +20,13 @@ export function Footer() {
                         </p>
                     </div>
 
-                    {/* Empresa */}
+                    {/* Restaurantes */}
                     <div>
-                        <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/50">Empresa</h3>
+                        <h3 className="text-sm font-bold uppercase tracking-wider mb-4 text-white/50">Restaurantes</h3>
                         <ul className="space-y-2 text-sm text-white/70">
-                            <li><a href="#" className="hover:text-white transition-colors">Sobre nosotros</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">Contacto</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
+                            <li><Link href="/unete" className="hover:text-white transition-colors">Para restaurantes</Link></li>
+                            <li><Link href="/unete/registro" className="hover:text-white transition-colors">Registrar mi negocio</Link></li>
+                            <li><Link href="/unete/precios" className="hover:text-white transition-colors">Precios</Link></li>
                         </ul>
                     </div>
 
@@ -49,6 +49,7 @@ export function Footer() {
                             <a href="#" className="hover:text-white transition-colors">Twitter / X</a>
                         </div>
                     </div>
+                   
                 </div>
 
                 <div className="mt-12 border-t border-white/20 pt-8">

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { useParams, useRouter } from "next/navigation";
+import { getGeoCache } from "@/lib/geo-cache";
 
 // Genera todos los horarios de 8:00 a.m. a 11:30 p.m. en intervalos de 30 min
 function generateTimes(): string[] {
@@ -102,8 +103,22 @@ export function HeroSection({
 }: HeroSectionProps) {
   const params = useParams();
   const router = useRouter();
-  const [busqueda, setBusqueda] = React.useState("");
   const [calendarOpen, setCalendarOpen] = React.useState(false);
+
+  // Leer ubicación detectada desde el caché global (ya detectada por el Navbar)
+  const cachedGeo = getGeoCache();
+  const estadoDetectado = cachedGeo.estado;
+  const ciudadDetectada = cachedGeo.ciudad;
+
+  function toSlug(text: string): string {
+    return text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .trim()
+      .replace(/\s+/g, "-");
+  }
 
   const handleVamos = () => {
     const estado = params?.estado as string | undefined;
@@ -111,7 +126,11 @@ export function HeroSection({
 
     if (estado && ciudad) {
       router.push(`/region/${estado}/${ciudad}/maps`);
-    } 
+    } else {
+      const estadoSlug = toSlug(estadoDetectado || "coahuila-de-zaragoza");
+      const ciudadSlug = toSlug(ciudadDetectada || "saltillo");
+      router.push(`/region/${estadoSlug}/${ciudadSlug}/maps`);
+    }
   };
   const calendarRef = React.useRef<HTMLDivElement>(null);
   const today = getTodayLabel();
