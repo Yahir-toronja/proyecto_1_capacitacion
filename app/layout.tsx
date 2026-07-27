@@ -1,43 +1,11 @@
 import type { Metadata } from "next";
 // Importamos todas las fuentes que pediste
-import { 
-  Bevan, 
-  Montserrat, 
-  Oswald, 
-  Rubik, 
-  Ubuntu,
-  Pixelify_Sans 
-} from "next/font/google";
+import { Ubuntu } from "next/font/google";
 import "./globals.css";
-
-const bevan = Bevan({
-  weight: ["400"],
-  subsets: ["latin"],
-});
-
-const montserrat = Montserrat({
-  weight: ["400", "500", "600", "700", "900"],
-  subsets: ["latin"],
-});
-
-const oswald = Oswald({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-});
-
-const rubik = Rubik({
-  weight: ["400", "500", "600", "700", "900"],
-  subsets: ["latin"],
-});
+import { ConvexClientProvider } from "@/components/compartidos/ConvexClientProvider";
 
 const ubuntu = Ubuntu({
   weight: ["300", "400", "500", "700"],
-  subsets: ["latin"],
-});
-
-// "Geist Pixel" no existe nativamente en Google Fonts, pero esta es la equivalente Pixel:
-const pixelify = Pixelify_Sans({
-  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
 });
 
@@ -54,7 +22,11 @@ export default function RootLayout({
   return (
     // Solo cambia "ubuntu.className" por "oswald.className", "montserrat.className", etc.
     <html lang="es" className={`${ubuntu.className} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <ConvexClientProvider>
+          {children}
+        </ConvexClientProvider>
+      </body>
     </html>
   );
 }
