@@ -1,0 +1,31 @@
+name: prueba-CI
+
+on:
+  pull_request:
+    branches:
+      - refactor/home-page
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: pnpm install
+      - run: pnpm run lint
+
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: pnpm install
+      - run: pnpm test
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - run: pnpm install
+      - run: pnpm run build
